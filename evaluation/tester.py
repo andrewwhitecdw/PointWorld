@@ -180,8 +180,10 @@ class Tester(Trainer):
     def _build_eval_loader(self, split, enable_mask=False):
         orig_eval_workers = self.args.eval_num_workers
         self.args.eval_num_workers = self.args.num_workers
-        dl, info = build_dataloader(self.args, mode="test", rank=self.rank, world_size=self.world_size, override_splits=split)
-        self.args.eval_num_workers = orig_eval_workers
+        try:
+            dl, info = build_dataloader(self.args, mode="test", rank=self.rank, world_size=self.world_size, override_splits=split)
+        finally:
+            self.args.eval_num_workers = orig_eval_workers
         assert dl is not None, f"No dataloader for split {split}"
         return dl, info
 
