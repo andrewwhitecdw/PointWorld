@@ -93,7 +93,13 @@ def _normalize_domains(value: Any, context: str) -> list[str]:
     if isinstance(value, str):
         items = [v.strip() for v in value.split(",") if v.strip()]
     elif isinstance(value, (list, tuple)):
-        items = [str(v).strip() for v in value if str(v).strip()]
+        items = []
+        for v in value:
+            if v is None:
+                raise RuntimeError(f"{context} must not contain None entries.")
+            s = str(v).strip()
+            if s:
+                items.append(s)
     else:
         raise RuntimeError(
             f"{context} must be a string/list/tuple, got {type(value).__name__}."
