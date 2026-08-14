@@ -108,6 +108,8 @@ If you also need visualization extras:
 
 ```bash
 conda env update -n pointworld-env -f environments/train_eval_viz.yml --prune
+# Reinstall the manually-installed pip packages below; `conda env update --prune`
+# can drop packages that are not listed in the visualization env file.
 # used by the dataset/checkpoint download commands below
 python -m pip install huggingface_hub==0.26.2
 # timm is used for PTv3 DropPath; install without pulling extra transitive deps
