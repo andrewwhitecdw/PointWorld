@@ -247,7 +247,7 @@ class ConfidenceHelper:
             doms = batch["__domain__"]
             scene_exists = batch.get("scene_exists", None)
             if scene_exists is not None:
-                scene_exists = scene_exists.detach().cpu().numpy().astype(bool)
+                scene_exists = self._prepare_scene_exists(scene_exists)
             if "__shift_amount__" not in batch:
                 raise RuntimeError("Dataset did not provide __shift_amount__; cannot project to world frame.")
             keep_frac = float(np.clip(self.args.confidence_thres, 0.0, 1.0))
@@ -320,6 +320,18 @@ class ConfidenceHelper:
                 grp.attrs["aggregation"] = "per_timestep"
                 grp.attrs["num_timesteps"] = int(T)
         self.close_conf_files(files)
+
+    @staticmethod
+    def _prepare_scene_exists(scene_exists):
+        """Convert scene_exists to a bool numpy array and drop trailing singleton dimensions.
+
+        Some dataloaders append a singleton axis so the tensor arrives as (B, T, Ns, 1).
+        Downstream annotation expects (B, T, Ns), so squeeze any trailing size-1 axes.
+        """
+        arr = scene_exists.detach().cpu().numpy().astype(bool)
+        while arr.ndim > 3 and arr.shape[-1] == 1:
+            arr = np.squeeze(arr, axis=-1)
+        return arr
 
     def check_conf_files(self, split):
         missing = []
