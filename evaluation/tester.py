@@ -41,6 +41,18 @@ from evaluation.meta import _EvaluationMetaAccumulator
 from evaluation.annotation import ConfidenceHelper
 
 class Tester(Trainer):
+    @staticmethod
+    def _is_sim_domain(domain: str, sim_keywords: list[str]) -> bool:
+        """Return True if the first '+'-delimited segment of *domain* contains a sim keyword.
+
+        This matches ConfidenceHelper.is_sim_domain so sim/real classification never diverges.
+        """
+        dom = str(domain).split("+")[0]
+        for kw in sim_keywords:
+            if kw and kw in dom:
+                return True
+        return False
+
     def __init__(self, args):
         # Match dev eval numeric settings (train.py sets this in the dev repo).
         torch.set_float32_matmul_precision("high")
@@ -150,15 +162,8 @@ class Tester(Trainer):
         self.eval_dir = eval_dir
         super().__init__(args, inference_only=True, data_info_dict=None)
 
-        def _is_sim_domain(domain: str) -> bool:
-            dom = str(domain)
-            for kw in self._sim_keywords:
-                if kw and kw in dom:
-                    return True
-            return False
-
         self.domain_to_dir = {
-            d: dd for d, dd in self._eval_domain_pairs if not _is_sim_domain(d)
+            d: dd for d, dd in self._eval_domain_pairs if not self._is_sim_domain(d, self._sim_keywords)
         }
         self._confidence_helper = ConfidenceHelper(
             self.args,
