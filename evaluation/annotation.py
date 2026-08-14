@@ -32,7 +32,8 @@ class ConfidenceHelper:
         self._low_conf_cache = {}
 
     def is_sim_domain(self, domain: str) -> bool:
-        candidates = {str(domain), str(domain).split("+", 1)[0]}
+        dom = str(domain)
+        candidates = {dom, dom.split("+", 1)[0]}
         for cand in candidates:
             for kw in self._sim_keywords:
                 if kw and kw in cand:
