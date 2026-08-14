@@ -104,18 +104,10 @@ python -m pip install flash-attn==2.7.4.post1 --no-build-isolation
 python -m pip install networkx==3.4.2 --no-deps
 ```
 
-If you also need visualization extras:
+If you also need visualization extras, update the existing environment (the pip installs from the base setup above are still required):
 
 ```bash
 conda env update -n pointworld-env -f environments/train_eval_viz.yml --prune
-# used by the dataset/checkpoint download commands below
-python -m pip install huggingface_hub==0.26.2
-# timm is used for PTv3 DropPath; install without pulling extra transitive deps
-python -m pip install timm==1.0.19 --no-deps
-# flash-attn imports torch at build time, so install it after the base env exists
-python -m pip install flash-attn==2.7.4.post1 --no-build-isolation
-# keep urdfpy-compatible graph deps on a Python 3.10-safe networkx release
-python -m pip install networkx==3.4.2 --no-deps
 ```
 
 Dependency layout:
