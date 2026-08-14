@@ -350,6 +350,11 @@ class ConfidenceHelper:
                 out.append(np.ones((T, Ns), dtype=np.float32))
                 continue
             cached = self._load_low_conf_voxels(conf_files, dom, key)
+            if cached is None:
+                raise RuntimeError(
+                    f"Missing confidence voxels for key={key} (domain={dom})."
+                    " Run with --run_confidence_annotation=true first."
+                )
             views_per_t = cached["views"]
 
             conf_bt = np.ones((T, Ns), dtype=np.float32)
