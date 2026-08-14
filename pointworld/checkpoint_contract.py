@@ -118,7 +118,7 @@ def _validate_model_contract(model_contract: Mapping[str, Any], context: str) ->
     if missing:
         unsupported_missing = [k for k in missing if k not in LEGACY_MODEL_CONTRACT_DEFAULTS]
         if unsupported_missing:
-            raise RuntimeError(f"{context} model_contract missing keys: {missing}.")
+            raise RuntimeError(f"{context} model_contract missing keys: {unsupported_missing}.")
         for key in missing:
             normalized_contract[key] = LEGACY_MODEL_CONTRACT_DEFAULTS[key]
     validated: dict[str, Any] = {}
